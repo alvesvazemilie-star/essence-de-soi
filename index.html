@@ -41,6 +41,15 @@ a{color:inherit}
 .note{font-size:13px;color:var(--doux);margin-top:14px}
 .scroll{margin-top:34px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--doux);text-decoration:none}
 #offres{width:100%;max-width:400px;margin:0 auto 22px}
+.oResa{position:relative;display:block;text-decoration:none;background:linear-gradient(135deg,#5a1f2b,#3b2a20);color:var(--beige);border-radius:18px;padding:18px;margin-bottom:10px;text-align:center;box-shadow:0 8px 22px rgba(59,42,32,.22)}
+.oResa .k{font-size:11px;letter-spacing:4px;text-transform:uppercase;opacity:.8}
+.oResa .t{font-family:'Cormorant Garamond',serif;font-size:25px;line-height:1.15;margin:6px 0 4px}
+.oResa .d{font-size:13px;opacity:.85;margin-bottom:8px}
+.oResa .op{font-family:'Cormorant Garamond',serif;font-size:36px;line-height:1}
+.oResa .go{display:inline-block;margin-top:12px;background:var(--beige);color:#5a1f2b;border-radius:30px;padding:11px 22px;font-size:15px;font-weight:400}
+.oResa.so{background:#bfb3a5;box-shadow:none;pointer-events:none}
+.oResa.so .t,.oResa.so .op{text-decoration:line-through;opacity:.7}
+.oResa .badge{position:absolute;top:12px;right:-6px;background:#5a1f2b;color:#fff;font-size:11px;letter-spacing:2px;padding:5px 12px;border-radius:6px;transform:rotate(6deg)}
 .offre{background:var(--choco);color:var(--beige);border-radius:16px;padding:14px 16px;margin-bottom:10px;font-size:14px;line-height:1.5}
 .offre b{display:block;font-family:'Cormorant Garamond',serif;font-weight:400;font-size:12px;letter-spacing:3px;text-transform:uppercase;opacity:.75;margin-bottom:4px}
 section{padding:56px 24px;max-width:520px;margin:0 auto}
@@ -166,6 +175,14 @@ footer .home{background:none;border:1px solid var(--lin);border-radius:30px;padd
 fetch('https://script.google.com/macros/s/AKfycbx-nPuY94afz15EyZW0PXHqAmmWqdPdDBmwo1LHjLLWaQlveDyziGZ9eOgfHHb3aoVD/exec?action=infos')
   .then(function(r){ return r.json(); })
   .then(function(i){
+    (i.offresResa||[]).forEach(function(o){
+      var a=document.createElement(o.dispo?'a':'div'); a.className='oResa'+(o.dispo?'':' so'); if(o.dispo) a.href='https://script.google.com/macros/s/AKfycbx-nPuY94afz15EyZW0PXHqAmmWqdPdDBmwo1LHjLLWaQlveDyziGZ9eOgfHHb3aoVD/exec?offre='+encodeURIComponent(o.id);
+      function add(c,t){ var e=document.createElement('div'); e.className=c; e.textContent=t; a.appendChild(e); return e; }
+      if(!o.dispo) add('badge','SOLD OUT');
+      add('k', o.dispo?'Offre exceptionnelle':'Plus de place'); add('t', o.titre); if(o.desc) add('d', o.desc);
+      add('op', (Math.round(o.prix*100)/100).toString().replace('.',',')+' €'); if(o.dispo) add('go','Réserver cette offre');
+      document.getElementById('offres').appendChild(a);
+    });
     (i.offres||[]).forEach(function(o){ var d=document.createElement('div'); d.className='offre'; var b=document.createElement('b'); b.textContent='Offre du moment'; d.appendChild(b); d.appendChild(document.createTextNode(o)); document.getElementById('offres').appendChild(d); });
     [['wa',i.whatsapp],['pl',i.playlist],['pc',i.podcast]].forEach(function(x){ if (x[1]) { var a=document.getElementById(x[0]); a.href=x[1]; a.style.display='block'; } });
   }).catch(function(){});
