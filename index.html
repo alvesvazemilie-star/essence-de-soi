@@ -190,5 +190,54 @@ fetch('https://script.google.com/macros/s/AKfycbx-nPuY94afz15EyZW0PXHqAmmWqdPdDB
 var cta=document.getElementById('cta'), st=document.getElementById('sticky');
 if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ st.classList.toggle('on', !e[0].isIntersecting); }).observe(cta);
 </script>
+<style>
+#iab{position:fixed;inset:0;z-index:99;background:rgba(59,42,32,.62);display:none;align-items:flex-end;justify-content:center}
+#iab.on{display:flex}
+#iab .bx{background:#f3e9da;color:#3b2a20;border-radius:22px 22px 0 0;padding:22px 18px 26px;width:100%;max-width:520px;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+#iab h3{font-family:Georgia,serif;font-weight:400;font-size:21px;margin:0 0 6px}
+#iab p{margin:6px 0;font-size:15px;line-height:1.45}
+#iab ol{margin:8px 0 12px;padding-left:20px;font-size:14.5px;line-height:1.5}
+#iab input{width:100%;border:1.5px solid #c4a982;background:#fffaf2;border-radius:12px;padding:11px;font:inherit;font-size:13px;color:#3b2a20}
+#iab button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:13px 20px;margin-top:10px;width:100%;cursor:pointer;background:#3b2a20;color:#f3e9da}
+#iab button.s{background:transparent;color:#3b2a20;border:1.5px solid #3b2a20}
+#iabBar{display:none;background:#3b2a20;color:#f3e9da;text-align:center;font-size:13.5px;padding:9px 12px;line-height:1.35}
+#iabBar b{color:#e9d9bf}
+</style>
+<div id="iabBar">💡 Pour réserver, <b>copiez le lien</b> et ouvrez-le dans Safari ou Chrome : Instagram bloque parfois la page.</div>
+<div id="iab"><div class="bx">
+  <h3>Ouvrez dans votre navigateur</h3>
+  <p>Instagram bloque parfois la page de réservation (page blanche). Pas de souci, c'est simple :</p>
+  <ol><li>Appuyez sur « Copier le lien »</li><li>Ouvrez Safari ou Chrome</li><li>Collez le lien dans la barre d'adresse</li></ol>
+  <input id="iabUrl" readonly>
+  <button id="iabCopy">Copier le lien</button>
+  <button class="s" id="iabChrome" style="display:none">Ouvrir avec Chrome</button>
+  <button class="s" id="iabClose">Fermer</button>
+</div></div>
+<script>
+(function(){
+  var ua=navigator.userAgent||'';
+  if(!/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|LinkedInApp/i.test(ua)) return;
+  var bar=document.getElementById('iabBar'); bar.style.display='block'; document.body.insertBefore(bar,document.body.firstChild);
+  var box=document.getElementById('iab'), inp=document.getElementById('iabUrl'), cp=document.getElementById('iabCopy'), ch=document.getElementById('iabChrome');
+  var android=/Android/i.test(ua);
+  function show(u){
+    inp.value=u; box.classList.add('on'); cp.textContent='Copier le lien';
+    if(android){ ch.style.display='block'; ch.onclick=function(){ location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'; }; }
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(a && a.href && a.href.indexOf('script.google.com/macros')>-1){ e.preventDefault(); show(a.href); }
+  },true);
+  cp.onclick=function(){
+    function ok(){ cp.textContent='Lien copié ✓ — collez-le dans votre navigateur'; }
+    inp.focus(); inp.select(); inp.setSelectionRange(0,999);
+    var done=false; try{ done=document.execCommand('copy'); }catch(x){}
+    if(done) return ok();
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(ok,function(){ cp.textContent='Maintenez le lien ci-dessus pour le copier'; });
+    else cp.textContent='Maintenez le lien ci-dessus pour le copier';
+  };
+  document.getElementById('iabClose').onclick=function(){ box.classList.remove('on'); };
+})();
+</script>
 </body>
 </html>
